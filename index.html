@@ -2348,12 +2348,19 @@ function newTarget(coin){
   chaosLabel();
 }
 
-function flashFace(col){
+function flashFace(col){ // éclaire chaque autocollant de la face avant, avec sa forme exacte
   if(save.still||RM)return;
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(3.1,3.1),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));
-  m.position.z=1.6;holder.add(m);
+  const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
+  const v=new THREE.Vector3(),lum=[];
+  holder.updateMatrixWorld(true);
+  cubies.forEach(c=>c.children.forEach(st=>{
+    st.getWorldPosition(v);holder.worldToLocal(v);
+    if(v.z<1.4)return;
+    const m=new THREE.Mesh(stG,mat);m.position.z=.004;m.raycast=()=>{};lum.push([st,m]);
+  }));
+  lum.forEach(([st,m])=>st.add(m));
   const t0=performance.now();
-  (function f(){const k=(performance.now()-t0)/320;if(k>=1){holder.remove(m);m.geometry.dispose();m.material.dispose();return}m.material.opacity=.55*(1-k);requestAnimationFrame(f)})();
+  (function f(){const k=(performance.now()-t0)/320;if(k>=1){lum.forEach(([st,m])=>st.remove(m));mat.dispose();return}mat.opacity=.55*(1-k);requestAnimationFrame(f)})();
 }
 function judge(ax,layer,dir){
   if(!playing||!tg)return;
