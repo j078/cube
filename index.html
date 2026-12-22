@@ -497,12 +497,61 @@ body.full.elo .stat:nth-child(5){display:block;grid-area:2/3;justify-self:end}
 body.full #wrap{width:min(96vw,66vh,640px)}
 body.full #fsMenu{display:block;position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9;width:46px;height:46px;font-size:1.5rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px}
 body.full #quitRow{display:block;width:100%;padding:13px;margin-bottom:10px;font:800 1rem Sora,system-ui,sans-serif;color:#fff;background:#b91c1c;border:0;border-radius:12px}
+
+/* accueil épuré */
+#boardbtn,#markettab{display:none!important}
+body:not(.playing):not(.full) :is(.topr,.ret,#barw,#lvl,#msg,#mdesc,details.hint,.stat:not(:nth-child(4))){display:none!important}
+body:not(.playing):not(.full) .stats{display:flex;justify-content:center}
+body:not(.playing):not(.full) .stat:nth-child(4){flex:0 0 160px}
+body:not(.playing):not(.full) #wrap{width:max(230px,min(94vw,520px,calc(100dvh - 330px)))}
+.mx{display:block;width:100%;text-align:left;padding:13px 16px;margin-bottom:6px;font:700 1rem Sora,system-ui,sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px}
+
+/* fonctions retirées */
+#giftbtn,#misbtn,[data-page="friends"],[data-page="trophy"],#pTroph,#fireBtn,#shopSell,#cvSell,#menuDot{display:none!important}
+
+[data-page="account"]{display:none!important}
+#codeBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+#codeBox[hidden]{display:none}
+#codeBox>div{width:min(100%,420px);background:var(--bg);color:var(--fg);border-radius:16px;padding:16px;display:grid;gap:8px}
+#codeTxt{width:100%;font:12px monospace;word-break:break-all;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text}
+
+/* liquid glass */
+:root{--glass:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 45%,rgba(255,255,255,.12)),color-mix(in srgb,var(--card) 55%,transparent);--shine:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.35)}
+.tabbar,#menuPop,.panel,#codeBox>div{background:var(--glass);border:1px solid rgba(255,255,255,.22);box-shadow:var(--shine);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%)}
+body:not(.full){padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.tabbar{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(92%,420px);border-radius:34px;padding:6px 8px;overflow:visible}
+#shopbtn{order:1}#hometab{order:2}#menutab{order:3}
+.tab{z-index:1}.tab.on::before{display:none}
+#hometab svg{width:68px;height:68px;box-sizing:border-box;padding:19px;margin-top:-34px;border-radius:50%;color:#fff;fill:#fff;background:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),linear-gradient(#22d3ee,#0f7592);box-shadow:var(--shine),0 0 22px rgba(34,211,238,.45);transition:scale .35s cubic-bezier(.3,1.8,.5,1)}
+#hometab:active svg{scale:.88}
+.blob{position:absolute;left:0;top:5px;bottom:5px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.06));box-shadow:var(--shine);pointer-events:none;transition:translate .5s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+#menuScrim{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+#menuPop{bottom:calc(108px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 160px);border-radius:28px}
+#pages{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+#pgBody{padding-bottom:120px}
+#menuPop:not([hidden]),#pages:not([hidden]),#pgBody .pg:not([hidden]),.ov.open .panel{animation:liquid .45s cubic-bezier(.3,1.35,.5,1)}
+@keyframes liquid{from{opacity:0;translate:0 26px;scale:.93;filter:blur(10px)}}
+body:not(.playing):not(.full) #wrap{width:max(220px,min(94vw,520px,calc(100dvh - 360px)))}
+body.still .blob{transition:none}
+body.still :is(#menuPop,#pages,.pg,.panel){animation:none!important}
+@media (prefers-reduced-motion:reduce){.blob{transition:none}#menuPop,#pages,.pg,.panel{animation:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
 </head>
 <body>
 <button id="fsMenu" aria-label="Menu">☰</button>
+<div id="codeBox" hidden>
+  <div>
+    <b>Code de sauvegarde</b>
+    <p>Copie ce code sur cet appareil, puis colle-le sur l’autre et touche « Charger ».</p>
+    <textarea id="codeTxt" rows="6" spellcheck="false" aria-label="Code de sauvegarde"></textarea>
+    <button class="mx" id="codeCopy">Copier mon code</button>
+    <button class="mx" id="codeLoad">Charger le code collé</button>
+    <button class="mx" id="codeClose">Fermer</button>
+    <p id="codeMsg" aria-live="polite"></p>
+  </div>
+</div>
 <div class="top">
   <div class="topl">
     <h1>Cube Flèche</h1>
@@ -549,7 +598,7 @@ body.full #quitRow{display:block;width:100%;padding:13px;margin-bottom:10px;font
 <details class="hint">
   <summary>Comment jouer ?</summary>
   <p><button class="ghost" id="tuAgain">Revoir le tuto</button></p>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. Niveau 6 « Triple piège » (série de 48) : trois flèches en même temps, avec autant de pièges rouges ; la troisième n’a pas de cercle. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un cercle plus petit et transparent, et les autres sont plus petites et plus pâles. Le menu permet de couper les animations du cube (secousses, skins animés, tours de record et de série) ; seules la rotation d’une rangée et l’animation de passage de niveau restent actives. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3, ×4 puis ×5 au niveau 6. Le mode Classé lance un matchmaking : un autre joueur de ton niveau est trouvé, puis un duel de 60 secondes (mêmes cibles, aucun temps regagné) commence ; le meilleur score gagne de l’Elo, l’autre en perd (Bronze, Argent, Or, Platine, Diamant, Maître). Quitter un duel en cours compte comme une défaite. Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4, 5 et 6 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. Niveau 6 « Triple piège » (série de 48) : trois flèches en même temps, avec autant de pièges rouges ; la troisième n’a pas de cercle. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un cercle plus petit et transparent, et les autres sont plus petites et plus pâles. Le menu permet de couper les animations du cube (secousses, skins animés, tours de record et de série) ; seules la rotation d’une rangée et l’animation de passage de niveau restent actives. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3, ×4 puis ×5 au niveau 6. Le mode Classé lance un matchmaking : un autre joueur de ton niveau est trouvé, puis un duel de 60 secondes (mêmes cibles, aucun temps regagné) commence ; le meilleur score gagne de l’Elo, l’autre en perd (Bronze, Argent, Or, Platine, Diamant, Maître). Quitter un duel en cours compte comme une défaite. Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4, 5 et 6 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. </p>
 </details>
 
 
@@ -566,9 +615,10 @@ body.full #quitRow{display:block;width:100%;padding:13px;margin-bottom:10px;font
 <div id="menuPop" role="dialog" aria-label="Menu" hidden>
 <div id="menuList">
   <button id="quitRow">Terminer la partie</button>
+  <div><button class="mx" data-go="boardbtn">Classement</button><button class="mx" data-go="tuAgain">Revoir le tuto</button><button class="mx" id="codeOpen">Code de sauvegarde</button></div>
   <button class="mprofile" data-page="prof"><span class="mav" id="miAv">🧊</span><span class="mtx"><b id="miName">Invité</b><small id="miLvl">Niv. 1</small></span><i class="chev"></i></button>
 
-  <div class="mgrp"><h3>Chaque jour</h3><div class="mbox">
+  <div class="mgrp"><h3>Packs</h3><div class="mbox">
     <button class="mr" data-page="gift" id="giftbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span class="lbl">Cadeau du jour</span><span class="val" id="miGift"></span><em class="nb" id="giftDot" hidden>1</em><i class="chev"></i></button>
     <button class="mr" id="misbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01"/></svg><span class="lbl">Missions</span><span class="val" id="misCount">0/3</span><i class="chev"></i></button>
     <button class="mr" id="packbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="lbl">Mes packs</span><span class="val" id="miPacks"></span><i class="chev"></i></button>
@@ -616,7 +666,7 @@ body.full #quitRow{display:block;width:100%;padding:13px;margin-bottom:10px;font
       <div class="packbox"><div class="packimg" aria-hidden="true">📦</div><b id="packN">0 / 10</b><div class="mbar"><i id="packBar" style="width:0"></i></div><div class="note" id="packCd"></div></div>
       <div class="btns" style="margin:0 0 12px"><button class="main" id="packOpen">Ouvrir un pack</button><button class="ghost" id="packAll">Tout ouvrir</button></div>
       <div class="grid2" id="packRes"></div>
-      <p class="mp" style="margin-top:12px">1 pack toutes les 10 minutes, même quand tu n’es pas là, jusqu’à 10 en stock. Chaque pack contient 3 skins (cubes ou fonds), dont au moins un Rare. Les cadeaux, niveaux, missions et trophées donnent aussi des packs.</p>
+      <p class="mp" style="margin-top:12px">1 pack toutes les 10 minutes, même quand tu n’es pas là, jusqu’à 10 en stock. Chaque pack contient 3 skins (cubes ou fonds), dont au moins un Rare. Les niveaux donnent aussi des packs.</p>
     </section>
 
     <section class="pg" id="pg-market" hidden>
@@ -1430,7 +1480,8 @@ function ensureMissions(){
   });
   save.mis={day:d,list,bonus:false};persist();
 }
-function mEvt(k,v){ // k : moves, streak, score, games, daily, level, coins
+function mEvt(k,v){ return; // missions retirées
+ // k : moves, streak, score, games, daily, level, coins
   ensureMissions();
   const T=MT.find(x=>x.k===k);if(!T)return;
   let changed=false;
@@ -1496,6 +1547,7 @@ ACH.push(
 {const ICO={tr1:"🤝",tr10:"🤝",first:"👣",g10:"🎮",g50:"🕹️",s10:"🔥",s30:"⚡",p1000:"💯",p3000:"🚀",l4:"🔺",l5:"🪤",daily:"📅",gift3:"🎁",gift7:"🗓️",gift30:"👑",mis10:"🎯",perfect:"🌟",skin5:"🧊",lv10:"🎖️",rival:"⚔️",rival10:"🏅",pk1:"📦",pk25:"📬",leg:"💎",coll15:"🗃️",coll30:"🏛️",sale1:"💱",sale10:"🏪"};
 ACH.forEach(a=>{a.pk=a.pk||(a.r>=100?3:a.r>=40?2:1);a.i=ICO[a.id]||"🏆"})}
 function checkAch(){
+  return; // trophées retirés
   let again=true,n=0,any=false;
   while(again&&n++<5){
     again=false;
@@ -2331,8 +2383,8 @@ function tick(){
 
 function start(){
   const M=MODES[mode];
-  document.body.classList.add("full");document.body.classList.toggle("elo",!!M.elo);
-  try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r)r.catch(()=>{})}catch(e){}
+  if(!tuto){document.body.classList.add("full");document.body.classList.toggle("elo",!!M.elo);
+  try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r)r.catch(()=>{})}catch(e){}}
   closeAll();closePages();popTo(false);
   playing=true;score=0;streak=0;maxStreak=0;cur=0;nMoves=0;targetNo=0;runCoins=0;left=M.time;lives=M.lives;freezeT=0;frenzyT=0;if(M.chaos)cur=6;
   runDay=dayKey();lastTick=performance.now();noteBuf=[];ensureMissions();
@@ -2369,7 +2421,42 @@ function stop(){
 function launch(){if(MODES[mode].elo)matchmake();else start()}
 $("go").onclick=()=>playing?stop():launch();
 $("fsMenu").onclick=()=>popTo($("menuPop").hidden);
+// code de sauvegarde
+{
+  const KEYS=["cubefleche-save","cubefleche-best","cubefleche-ori"],say=t=>$("codeMsg").textContent=t;
+  const makeCode=()=>{persist();const d={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d[k]=v});
+    return "CUBE1:"+btoa(unescape(encodeURIComponent(JSON.stringify(d))))};
+  let sure=false;
+  $("codeOpen").onclick=()=>{popTo(false);sure=false;say("");try{$("codeTxt").value=makeCode()}catch(e){say("Impossible de créer le code sur ce navigateur.")}$("codeBox").hidden=false};
+  $("codeClose").onclick=()=>$("codeBox").hidden=true;
+  $("codeTxt").oninput=()=>{sure=false;say("")};
+  $("codeCopy").onclick=()=>{const t=$("codeTxt");t.select();
+    const no=()=>say("Copie le texte sélectionné à la main.");
+    try{navigator.clipboard.writeText(t.value).then(()=>say("Code copié !"),no)}catch(e){no()}};
+  $("codeLoad").onclick=()=>{
+    let d;
+    try{const c=$("codeTxt").value.replace(/\s/g,"");if(!c.startsWith("CUBE1:"))throw 0;
+      d=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));
+      if(!Array.isArray(JSON.parse(d["cubefleche-save"]).owned))throw 0}
+    catch(e){return say("Ce code n’est pas valable.")}
+    if(!sure){sure=true;return say("La progression de cet appareil sera remplacée. Touche encore « Charger » pour confirmer.")}
+    try{frozen=true;KEYS.forEach(k=>{if(typeof d[k]==="string")localStorage.setItem(k,d[k])});location.reload()}
+    catch(e){frozen=false;say("Impossible d’enregistrer sur ce navigateur.")}
+  };
+}
+// bulle liquide de la barre du bas
+{
+  const nav=document.querySelector(".tabbar"),blob=document.createElement("i");blob.className="blob";nav.append(blob);
+  let last=null;
+  const place=()=>{const t=nav.querySelector(".tab.on");if(!t)return;
+    blob.style.width=t.offsetWidth+"px";blob.style.translate=t.offsetLeft+"px 0";blob.style.opacity=t.id==="hometab"?0:1;
+    if(last&&last!==t&&blob.animate&&!document.body.classList.contains("still"))blob.animate([{scale:"1 1"},{scale:"1.35 .8"},{scale:".94 1.06"},{scale:"1 1"}],500);
+    last=t};
+  new MutationObserver(place).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
+  new ResizeObserver(place).observe(nav);
+}
 $("quitRow").onclick=()=>{popTo(false);stop()};
+document.querySelectorAll(".mx").forEach(b=>b.onclick=()=>{popTo(false);$(b.dataset.go).click()});
 
 
 /* ============ Classé : matchmaking et duel 1 contre 1 (Supabase, sans bibliothèque) ============ */
@@ -3851,7 +3938,8 @@ setTimeout(giftPoll,1500);setInterval(giftPoll,60000);
 const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis et échanges"},account:{t:"Mon compte"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"},admin:{t:"Admin"}};
 let curPage=null,pageFrom=null;
 const pageOpen=id=>curPage===id;
-function showPage(id,from){ // from : page où revient le bouton retour (null = retour au jeu)
+function showPage(id,from){ if(["gift","friends","trophy","market"].includes(id))return;
+  // from : page où revient le bouton retour (null = retour au jeu)
   if(blocked())return;
   closeAll();popTo(false);
   if(id==="modes")refreshMenu();
@@ -3880,7 +3968,7 @@ function popTo(open){ // mini onglet du menu : liste de toutes les pages
 function closePages(){curPage=null;pageFrom=null;$("pages").hidden=true;syncTab()}
 function pageBack(){if(curPage&&pageFrom)showPage(pageFrom);else closePages()}
 document.querySelectorAll("#menuList [data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page,null));
-document.addEventListener("pointerdown",e=>{if(!$("menuPop").hidden&&!e.target.closest("#menuPop,#menutab"))popTo(false)});
+document.addEventListener("pointerdown",e=>{if(!$("menuPop").hidden&&!e.target.closest("#menuPop,#menutab,#fsMenu"))popTo(false)});
 $("misbtn").addEventListener("click",()=>popTo(false));
 $("pgBack").onclick=pageBack;
 $("menutab").onclick=()=>popTo($("menuPop").hidden);
@@ -3990,7 +4078,7 @@ hud();
 ensureMissions();updRet();
 const openGift=()=>showPage("gift",null);
 $("fireBtn").onclick=openGift;$("giftGo").onclick=claimGift;
-$("misbtn").onclick=()=>{if(blocked())return;renderMis();openOv("mis")};
+
 const openProf=()=>showPage("prof",null);
 $("lvBtn").onclick=openProf;
 let rolled=dayKey();
@@ -4067,7 +4155,7 @@ $("tipOk").onclick=()=>hideTip(tipId);$("tipOff").onclick=()=>hideTip("off");
 if(isNew&&!location.hash.includes("access_token"))startTuto();
 if(ONLINE)authBoot();
 setTimeout(checkPaid,1200);setInterval(checkPaid,60000);
-if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
+if(false)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
 setTimeout(refreshCrowns,1500);setInterval(refreshCrowns,300000);
 requestAnimationFrame(loop);
 </script>
