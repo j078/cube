@@ -548,6 +548,13 @@ body:not(.playing):not(.full) #wrap{width:max(220px,min(94vw,520px,calc(100dvh -
 #pickList button.sel{border-color:var(--ac2)}
 #pickGo{position:sticky;bottom:0;width:100%;padding:15px;border:0;border-radius:18px;background:#0f7592;color:#fff;font:800 1.2rem Sora,system-ui,sans-serif}
 body.still #pick>div{animation:none}
+
+#admBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+#admBox[hidden],#admIn[hidden],#admLock[hidden]{display:none}
+#admBox>div{width:min(100%,420px);max-height:88dvh;overflow-y:auto;box-sizing:border-box;background:var(--bg);color:var(--fg);border-radius:20px;padding:16px;display:grid;gap:8px}
+#admCode{width:100%;box-sizing:border-box;padding:13px;margin-bottom:6px;font-size:1.2rem;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#myList{display:flex;flex-wrap:wrap;gap:6px}
+#myList button{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 .8rem Sora,system-ui,sans-serif}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -567,6 +574,15 @@ body.still #pick>div{animation:none}
 </div>
 <div id="pick" hidden>
   <div role="dialog" aria-label="Choisir un mode"><div id="pickList"></div><button id="pickGo" hidden>Lancer</button></div>
+</div>
+<div id="admBox" hidden>
+  <div>
+    <b>ADMIN</b>
+    <div id="admLock"><input id="admCode" type="password" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Code admin"><button class="mx" id="admOk">Entrer</button></div>
+    <div id="admIn" hidden><button class="mx" id="myAll">Tout débloquer</button><button class="mx" id="adm3">+3 packs</button><button class="mx" id="adm10">+10 packs</button><p>Ou touche un skin pour l’ajouter :</p><div id="myList"></div></div>
+    <p id="admMsg" aria-live="polite"></p>
+    <button class="mx" id="admClose">Fermer</button>
+  </div>
 </div>
 <div class="top">
   <div class="topl">
@@ -2483,8 +2499,27 @@ $("fsMenu").onclick=()=>popTo($("menuPop").hidden);
   new MutationObserver(place).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
   new ResizeObserver(place).observe(nav);
 }
+// panneau admin (agit seulement sur cet appareil)
+{
+  const say=t=>$("admMsg").textContent=t,done=t=>{persist();hud();refreshMenu();draw();say(t)};
+  const give=(t,id)=>{const a=ownArr(t);if(!a.includes(id))a.push(id)};
+  const all=()=>[...SK.map(k=>["c",k]),...BGS.map(k=>["b",k])];
+  function draw(){$("myList").textContent="";all().forEach(([t,k])=>{
+    const b=document.createElement("button"),has=ownArr(t).includes(k.id);
+    b.textContent=(has?"✓ ":"")+(t==="b"?"Fond ":"")+k.n;
+    b.onclick=()=>{give(t,k.id);done(k.n+" ajouté.")};$("myList").append(b)})}
+  const open=document.createElement("button");open.className="mx";open.textContent="ADMIN";
+  $("menuList").append(open);
+  open.onclick=()=>{popTo(false);$("admCode").value="";say("");$("admLock").hidden=false;$("admIn").hidden=true;$("admBox").hidden=false};
+  $("admOk").onclick=()=>{if($("admCode").value!=="3212")return say("Mauvais code.");say("");$("admLock").hidden=true;$("admIn").hidden=false;draw()};
+  $("admCode").onkeydown=e=>{if(e.key==="Enter")$("admOk").click()};
+  $("myAll").onclick=()=>{all().forEach(([t,k])=>give(t,k.id));done("Tout est débloqué.")};
+  $("adm3").onclick=()=>{addPacks(3);done("+3 packs ajoutés.")};
+  $("adm10").onclick=()=>{addPacks(10);done("+10 packs ajoutés.")};
+  $("admClose").onclick=()=>$("admBox").hidden=true;
+}
 $("quitRow").onclick=()=>{popTo(false);stop()};
-document.querySelectorAll(".mx").forEach(b=>b.onclick=()=>{popTo(false);$(b.dataset.go).click()});
+document.querySelectorAll(".mx[data-go]").forEach(b=>b.onclick=()=>{popTo(false);$(b.dataset.go).click()});
 
 
 /* ============ Classé : matchmaking et duel 1 contre 1 (Supabase, sans bibliothèque) ============ */
