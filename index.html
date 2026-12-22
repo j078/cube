@@ -535,6 +535,19 @@ body:not(.playing):not(.full) #wrap{width:max(220px,min(94vw,520px,calc(100dvh -
 body.still .blob{transition:none}
 body.still :is(#menuPop,#pages,.pg,.panel){animation:none!important}
 @media (prefers-reduced-motion:reduce){.blob{transition:none}#menuPop,#pages,.pg,.panel{animation:none!important}}
+
+/* choix du mode */
+#modeBar,#modes,#mdesc{display:none!important}
+body:not(.playing):not(.full) #wrap{width:max(220px,min(94vw,520px,calc(100dvh - 300px)))}
+#pick{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,20,.55)}
+#pick[hidden],#pickGo[hidden]{display:none}
+#pick>div{width:min(100%,520px);max-height:86dvh;overflow-y:auto;box-sizing:border-box;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));border-radius:30px 30px 0 0;background:var(--glass);box-shadow:var(--shine);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);animation:rise .4s cubic-bezier(.3,1.2,.5,1)}
+@keyframes rise{from{translate:0 100%}}
+#pickList button{display:block;width:100%;text-align:left;margin-bottom:7px;padding:11px 14px;border-radius:16px;border:2px solid transparent;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--fg);font:800 1rem Sora,system-ui,sans-serif}
+#pickList small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+#pickList button.sel{border-color:var(--ac2)}
+#pickGo{position:sticky;bottom:0;width:100%;padding:15px;border:0;border-radius:18px;background:#0f7592;color:#fff;font:800 1.2rem Sora,system-ui,sans-serif}
+body.still #pick>div{animation:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -551,6 +564,9 @@ body.still :is(#menuPop,#pages,.pg,.panel){animation:none!important}
     <button class="mx" id="codeClose">Fermer</button>
     <p id="codeMsg" aria-live="polite"></p>
   </div>
+</div>
+<div id="pick" hidden>
+  <div role="dialog" aria-label="Choisir un mode"><div id="pickList"></div><button id="pickGo" hidden>Lancer</button></div>
 </div>
 <div class="top">
   <div class="topl">
@@ -2233,7 +2249,7 @@ function fx(ok,t){
   clearTimeout(fxT);fxT=setTimeout(()=>w.classList.remove("ok","ko"),400);
   w.querySelectorAll(".pop").forEach(e=>e.remove());
   const p=document.createElement("div");p.className="pop";p.textContent=t;p.style.color=ok?"#86efac":"#fca5a5";w.appendChild(p);setTimeout(()=>p.remove(),700);
-  if(!ok)buzz(40);
+  buzz(ok?25:40);
 }
 
 function rollCoin(){
@@ -2419,7 +2435,19 @@ function stop(){
   setTimeout(()=>{if(!playing&&lastRun)showResult(lastRun)},rec&&!RM?1500:450);
 }
 function launch(){if(MODES[mode].elo)matchmake();else start()}
-$("go").onclick=()=>playing?stop():launch();
+// liste des modes au toucher de Jouer
+function openPick(){
+  $("pickList").textContent="";$("pickGo").hidden=true;
+  Object.keys(MODES).filter(k=>!MODES[k].elo).forEach(k=>{
+    const b=document.createElement("button"),t=document.createElement("small");
+    b.textContent=MODES[k].n;t.textContent=MODES[k].s;b.append(t);
+    b.onclick=()=>{setMode(k);hud();[...$("pickList").children].forEach(c=>c.classList.toggle("sel",c===b));$("pickGo").hidden=false};
+    $("pickList").append(b)});
+  $("pick").hidden=false;
+}
+$("pick").onclick=e=>{if(e.target===$("pick"))$("pick").hidden=true};
+$("pickGo").onclick=()=>{$("pick").hidden=true;launch()};
+$("go").onclick=()=>playing?stop():openPick();
 $("fsMenu").onclick=()=>popTo($("menuPop").hidden);
 // code de sauvegarde
 {
@@ -3959,7 +3987,7 @@ function syncTab(){
   ["hometab","boardbtn","shopbtn","markettab","menutab"].forEach(k=>$(k).classList.toggle("on",k===cur));
 }
 const ovObs=new MutationObserver(syncTab);document.querySelectorAll(".ov").forEach(o=>ovObs.observe(o,{attributes:true,attributeFilter:["class"]}));
-$("hometab").onclick=()=>{closeAll();popTo(false);closePages()};
+$("hometab").onclick=()=>{const home=!playing&&!curPage&&$("menuPop").hidden&&!document.querySelector(".ov.open");closeAll();popTo(false);closePages();if(home)openPick()};
 function popTo(open){ // mini onglet du menu : liste de toutes les pages
   if(open&&!document.body.classList.contains("full")&&blocked())return;
   if(open)refreshMenu();
@@ -4152,7 +4180,7 @@ function showTip(id){
 const hideTip=k=>{save.seen[k]=1;persist();$("tip").hidden=true};
 $("tipOk").onclick=()=>hideTip(tipId);$("tipOff").onclick=()=>hideTip("off");
 ["board","shop","mis"].forEach(id=>new MutationObserver(()=>{if($(id).classList.contains("open"))showTip(id)}).observe($(id),{attributes:true,attributeFilter:["class"]}));
-if(isNew&&!location.hash.includes("access_token"))startTuto();
+// le jeu s’ouvre directement sur la page Jouer (tuto dans le menu)
 if(ONLINE)authBoot();
 setTimeout(checkPaid,1200);setInterval(checkPaid,60000);
 if(false)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
