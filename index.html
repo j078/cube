@@ -571,6 +571,8 @@ body:has(#tuBox[hidden]) #go.idle{display:none}
 .pcol{width:36px;height:36px;border-radius:8px;border:2px solid #8884;background-size:cover}
 .pcol.ph{width:56px;height:56px}
 .em{font-size:1.5rem;width:44px;height:44px;border-radius:10px;border:1px solid #8884;background:none}
+#bgcv{position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);z-index:-1}
+#wrap,#wrap.ok,#wrap.ko,#wrap.boom{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 #amb{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 50%,transparent 38%,var(--amb,#3b82f6) 125%)}
 #rRec.manque{font-size:1.3rem;line-height:1.3;margin:8px 0}
 #rAgain{flex-basis:100%;width:100%;font-size:1.4rem;padding:18px}
@@ -1122,7 +1124,7 @@ function ambiance(dt,stk){
 }
 function drawBg(dt,stk){
   ambiance(dt,stk);
-  const S=fxS;
+  const S=Math.max(innerWidth,innerHeight); // le fond couvre tout l’écran
   bgx.clearRect(0,0,S,S);
   bgOff=(bgOff+dt*(.10+Math.min(stk,30)*.018+bgFlash*.5))%1;
   bgFlash=Math.max(0,bgFlash-dt*1.2);bgT+=dt;
@@ -1132,16 +1134,18 @@ function drawBg(dt,stk){
 function applyBg(id){
   const b=BGS.find(x=>x.id===id)||BGS[0];
   bgTheme=b.id;bgT=0;bgP=b.init();
-  $("wrap").style.background=b.wrap;
+  bgc.style.background=b.wrap;
   document.body.style.background="radial-gradient(circle at 50% 22%,"+b.tint+",transparent 65%) fixed,var(--bg)";
   if(RM||lowQ)drawBg(0,0);
 }
 function setLow(){lowQ=true;document.body.classList.add("lowq");resize()}
+addEventListener("resize",()=>resize());
 function resize(){
   const s=$("wrap").clientWidth,d=lowQ?1:Math.min(devicePixelRatio||1,1.5);
   renderer.setPixelRatio(d);renderer.setSize(s,s,false);fxS=s;
   fxc.width=fxc.height=Math.round(s*d);fxx.setTransform(d,0,0,d,0,0);
-  bgc.width=bgc.height=Math.round(s*d);bgx.setTransform(d,0,0,d,0,0);
+  const S=Math.max(innerWidth,innerHeight);if(bgc.parentNode!==document.body)document.body.prepend(bgc);
+  bgc.style.width=bgc.style.height=S+"px";bgc.width=bgc.height=Math.round(S*d);bgx.setTransform(d,0,0,d,0,0);
   if(RM||lowQ)drawBg(0,0);
 }
 addEventListener("resize",resize);resize();
