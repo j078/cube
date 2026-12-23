@@ -560,6 +560,17 @@ body:has(#tuBox[hidden]) #go.idle{display:none}
 .top{margin-bottom:16px}
 .pg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0}
 #pgBot b{min-width:70px;text-align:center}
+.pr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.pnet{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.pf{display:grid;gap:2px;padding:4px;background:#0b1020;border-radius:8px;align-self:start}
+.pf.on{outline:3px solid #22d3ee}
+.pf canvas{width:100%;aspect-ratio:1;border-radius:4px;display:block}
+.pf.big{gap:5px;padding:8px;margin:8px auto;max-width:320px}
+.pf.big canvas{border-radius:10px;border:3px solid transparent;box-sizing:border-box}
+.pf.big canvas.sel{border-color:#22d3ee}
+.pcol{width:36px;height:36px;border-radius:8px;border:2px solid #8884;background-size:cover}
+.pcol.ph{width:56px;height:56px}
+.em{font-size:1.5rem;width:44px;height:44px;border-radius:10px;border:1px solid #8884;background:none}
 #amb{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 50%,transparent 38%,var(--amb,#3b82f6) 125%)}
 #rRec.manque{font-size:1.3rem;line-height:1.3;margin:8px 0}
 #rAgain{flex-basis:100%;width:100%;font-size:1.4rem;padding:18px}
@@ -785,12 +796,17 @@ body:has(#tuBox[hidden]) #go.idle{display:none}
 <!-- Skins -->
 <div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Mes skins"><div class="panel">
   <div class="sh"><h2>Collection</h2><span class="pill2">Packs à ouvrir : <b id="coinsShop">0</b></span><button class="x" data-close aria-label="Fermer">✕</button></div>
-  <div class="btns" style="margin:0 0 10px"><button class="main" id="shopPacks">Ouvrir mes packs</button><button class="ghost" id="shopSell">Vendre mes doubles</button></div>
+  <div class="btns" style="margin:0 0 10px"><button class="main" id="shopPacks">Ouvrir mes packs</button><button class="ghost" id="shopSell">Vendre mes doubles</button><button class="ghost" id="shopPerso">Personnalisation</button></div>
   <div class="tabs" id="shopTabs"></div>
   <div class="note" id="shopNote"></div>
   <div id="pgTop" class="pg"></div>
   <div id="skins" class="grid2"></div>
   <div id="pgBot" class="pg"></div>
+</div></div>
+
+<div class="ov" id="perso" role="dialog" aria-modal="true" aria-label="Personnalisation"><div class="panel">
+  <div class="sh"><h2>Personnalisation</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div id="persoBody"></div>
 </div></div>
 
 <!-- Classement -->
@@ -926,7 +942,7 @@ function buildCube(){
     const p=[ix,iy,iz];
     DIRS.forEach(d=>{const i=d.findIndex(v=>v!==0);if(p[i]!==(d[i]>0?N-1:0))return;
       const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);
-      s.position.copy(n).multiplyScalar(.485);s.lookAt(n.clone().multiplyScalar(2));m.add(s)});
+      s.position.copy(n).multiplyScalar(.485);s.lookAt(n.clone().multiplyScalar(2));s.userData.k=faceKey(d,p);m.add(s)});
     cube.add(m);cubies.push(m);
   }
   cube.scale.setScalar(SC);builtN=N;
@@ -2109,6 +2125,7 @@ function applySkin(id){
     }else s.material=stM;
     n++;
   }));
+  persoApply();
 }
 
 /* ============ Animations spéciales : niveau, record, série ============ */
@@ -2695,6 +2712,92 @@ function renderShop(){
     list.appendChild(d);
   });
 }
+/* ===== Personnalisation du cube ===== */
+var PF=[["Haut","#facc15"],["Gauche","#f97316"],["Devant","#22c55e"],["Droite","#3b82f6"],["Derrière","#ef4444"],["Bas","#ffffff"]];
+var PCOL="#ef4444,#f97316,#facc15,#84cc16,#22c55e,#14b8a6,#22d3ee,#3b82f6,#6366f1,#a855f7,#ec4899,#f43f5e,#ffffff,#cbd5e1,#64748b,#1e293b,#0b0b0f,#92400e".split(",");
+var PEMO="🔥 ⚡ 💎 ⭐ 🌙 ☀️ ❄️ 🌸 🍀 🍒 🍋 🍇 🐉 🦊 🐱 🐶 🐼 🦄 👾 🤖 💀 👑 🎯 🚀 🎲 ❤️ 💜 💙 💚 💛 🧡 🖤 🤍 🌈 🌊 🍕 🍩 ⚽ 🏆 🎵 🧊 ✨ 💥 🎃 🎄 🐝".split(" ");
+var PD=null,PIMG={},PTEX={},pSize=3,pFace=2,pSel=new Set(),pTab="col",pBg="#ffffff";
+function pData(){
+  if(PD)return PD;
+  try{PD=JSON.parse(localStorage.getItem("cube_perso"))}catch(e){}
+  PD=PD||{on:false,sq:{},ph:[]};
+  return PD;
+}
+function faceKey(d,p){ // identifiant d’un carré : taille-face-position
+  const f=d[1]>0?0:d[0]<0?1:d[2]>0?2:d[0]>0?3:d[2]<0?4:5,o=(N-1)/2,x=p[0]-o,y=p[1]-o,z=p[2]-o;
+  const col=[x,z,x,-z,-x,x][f]+o,row=o-[-z,y,y,y,y,z][f];
+  return N+"-"+f+"-"+(row*N+col);
+}
+function pTile(v,face){ // image d’un carré (canvas)
+  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  v=v||{c:PF[face][1]};
+  x.fillStyle=v.c||v.b||"#fff";x.fillRect(0,0,128,128);
+  if(v.e){x.font="88px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(v.e,64,70)}
+  if(v.p){let im=PIMG[v.p];if(!im){im=PIMG[v.p]=new Image();im.onload=()=>{PTEX={};applySkin(save.skin);if($("perso").classList.contains("open"))renderPerso()};im.src=v.p}
+    if(im.complete&&im.width)x.drawImage(im,0,0,128,128)}
+  return c;
+}
+function persoApply(){
+  if(!PTEX)return;const d=pData();if(!d.on)return;
+  cubies.forEach(q=>q.children.forEach(s=>{
+    const k=s.userData.k;if(!k)return;
+    const v=d.sq[k],face=+k.split("-")[1],id=v?JSON.stringify(v):"f"+face;
+    let t=PTEX[id];
+    if(!t){t=PTEX[id]=new THREE.CanvasTexture(pTile(v,face));t.repeat.set(1/.74,1/.74);t.offset.set(.5,.5)}
+    if(s.material!==stM)s.material.dispose();
+    s.material=new THREE.MeshBasicMaterial({map:t});
+  }));
+}
+function pSave(){try{localStorage.setItem("cube_perso",JSON.stringify(PD))}catch(e){toast("Plus de place pour enregistrer.")}PTEX={};applySkin(save.skin);renderPerso()}
+function pPut(v){
+  if(!pSel.size){toast("Choisis au moins un carré.");return}
+  pSel.forEach(i=>{const k=pSize+"-"+pFace+"-"+i;if(v)PD.sq[k]=v;else delete PD.sq[k]});
+  PD.on=true;pSave();
+}
+function pAll(){pSel=new Set([...Array(pSize*pSize).keys()])}
+function renderPerso(){
+  const d=pData(),B=$("persoBody");B.textContent="";
+  const el=(tag,par,cls,txt,fn)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;if(fn)e.onclick=fn;par.appendChild(e);return e};
+  const row=()=>el("div",B,"pr");
+  const chip=(par,txt,on,fn)=>el("button",par,"chip"+(on?" on":""),txt,fn);
+  const grid=(par,face,big)=>{
+    const g=el("div",par,"pf"+(big?" big":face===pFace?" on":""));g.style.gridTemplateColumns=`repeat(${pSize},1fr)`;
+    for(let i=0;i<pSize*pSize;i++){
+      const c=pTile(d.sq[pSize+"-"+face+"-"+i],face);
+      if(big&&pSel.has(i))c.className="sel";
+      if(big)c.onclick=()=>{pSel.has(i)?pSel.delete(i):pSel.add(i);renderPerso()};
+      g.appendChild(c);
+    }
+    if(!big)g.onclick=()=>{pFace=face;pAll();renderPerso()};
+    return g;
+  };
+  let r=row();[3,4,5].forEach(n=>chip(r,n+"×"+n,n===pSize,()=>{pSize=n;pAll();renderPerso()}));
+  const net=el("div",B,"pnet");
+  [[1,2],[2,1],[2,2],[2,3],[2,4],[3,2]].forEach(([y,x],f)=>{grid(net,f).style.gridArea=y+"/"+x});
+  el("b",B,"","Face : "+PF[pFace][0]);
+  grid(B,pFace,true);
+  r=row();el("b",r,"",pSel.size+" carrés choisis");chip(r,"Toute la face",false,()=>{pAll();renderPerso()});chip(r,"Aucun",false,()=>{pSel.clear();renderPerso()});
+  r=row();[["col","Couleur"],["sk","Mes skins"],["em","Emoji"],["ph","Photo"]].forEach(([k,n])=>chip(r,n,k===pTab,()=>{pTab=k;renderPerso()}));
+  const swatches=(fn)=>{const w=row();PCOL.forEach(c=>{const b=el("button",w,"pcol","",()=>fn(c));b.style.background=c;b.setAttribute("aria-label","Couleur "+c)})};
+  if(pTab==="col")swatches(c=>pPut({c}));
+  if(pTab==="sk"){const w=row(),own=ownArr("c");SK.filter(k=>own.includes(k.id)).forEach((k,i)=>{
+    const col=k.c!==undefined?"#"+new THREE.Color(k.c).getHexString():"#"+new THREE.Color().setHSL(i*.13%1,.75,.55).getHexString();
+    const b=chip(w,k.n,false,()=>pPut({c:col}));b.style.borderLeft="14px solid "+col})}
+  if(pTab==="em"){const w=row();PEMO.forEach(e=>el("button",w,"em",e,()=>pPut({e,b:pBg})));
+    const i=el("input",w);i.placeholder="Un autre emoji";i.maxLength=8;
+    chip(w,"Utiliser",false,()=>{if(i.value.trim())pPut({e:i.value.trim(),b:pBg})});
+    el("b",B,"","Fond derrière l’emoji");swatches(c=>{pBg=c;pSel.forEach(n=>{const v=d.sq[pSize+"-"+pFace+"-"+n];if(v&&v.e)v.b=c});pSave()})}
+  if(pTab==="ph"){el("b",B,"","Tes photos (6 maximum)");const w=row();
+    d.ph.forEach(u=>{const b=el("button",w,"pcol ph","",()=>pPut({p:u}));b.style.backgroundImage=`url(${u})`;b.setAttribute("aria-label","Utiliser cette photo")});
+    if(d.ph.length<6){const f=el("input",w);f.type="file";f.accept="image/*";f.onchange=()=>{const file=f.files[0];if(!file)return;const im=new Image();
+      im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=128;const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(im.src);d.ph.push(c.toDataURL("image/jpeg",.8));pSave()};
+      im.src=URL.createObjectURL(file)}}}
+  r=row();chip(r,"Effacer la sélection",false,()=>pPut(null));
+  chip(r,"Réinitialiser ce cube",false,()=>{Object.keys(d.sq).forEach(k=>{if(k.startsWith(pSize+"-"))delete d.sq[k]});pSave()});
+  r=row();el("b",r,"","Ma personnalisation");chip(r,d.on?"Activée":"Désactivée",d.on,()=>{d.on=!d.on;pSave()});
+}
+$("shopPerso").onclick=()=>{pAll();renderPerso();openOv("perso")};
+applySkin(save.skin);
 const CFG=window.CUBE_CONFIG||{},PRIX=CFG.premiumPrice||"0,01 €",PAY=CFG.premiumLink||"";
 function renderPaidShop(){ // onglet Boutique : skins payants (achat une seule fois)
   const paid=SK.filter(k=>k.paid);
